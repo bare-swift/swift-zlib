@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.8.0] — 2026-12-22
 
 ### Added
 - `Zlib.decode(_:maxOutput:)` and `Zlib.Streaming.Decoder(maxOutput:)`: decode with a limit on the decompressed size (RFC-0056 D10, stability criterion S7). The body is inflated with `Deflate.Streaming.Decoder(maxOutput:)`, which checks the limit before storing output, so 8 KB that would expand to 8 MiB throws `ZlibError.malformedDeflate(.outputTooLarge)` under a 1 MiB limit instead of allocating. `decode(_:)` and `Streaming.Decoder()` keep decoding without a limit.
