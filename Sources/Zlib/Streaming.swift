@@ -182,10 +182,20 @@ extension Zlib.Streaming {
 
         private var buffer: ContiguousArray<UInt8>
         private var state: State
+        private let maxOutput: Int?
 
         public init() {
             self.buffer = ContiguousArray<UInt8>()
             self.state = .open
+            self.maxOutput = nil
+        }
+
+        /// A decoder whose ``finish()`` refuses to produce more than `maxOutput` bytes,
+        /// as ``Zlib/decode(_:maxOutput:)``.
+        public init(maxOutput: Int) {
+            self.buffer = ContiguousArray<UInt8>()
+            self.state = .open
+            self.maxOutput = maxOutput
         }
 
         /// Feed a chunk of compressed input. Empty chunk = no-op.
@@ -205,6 +215,7 @@ extension Zlib.Streaming {
         public mutating func finish() throws(ZlibError) -> Bytes {
             guard case .open = state else { throw .decoderFinished }
             state = .finished
+            if let maxOutput { return try Zlib.decode(Bytes(buffer), maxOutput: maxOutput) }
             return try Zlib.decode(Bytes(buffer))
         }
     }
