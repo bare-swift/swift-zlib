@@ -32,6 +32,15 @@ public enum Zlib: Sendable {
     public static func decode(_ bytes: Bytes) throws(ZlibError) -> Bytes {
         try Decoder.decode(bytes)
     }
+
+    /// Decodes a zlib stream, refusing to produce more than `maxOutput` bytes.
+    ///
+    /// Use this for input from a peer: a few kilobytes of DEFLATE can expand to gigabytes.
+    /// The limit is checked while inflating, before the output is stored, and exceeding it
+    /// throws ``ZlibError/malformedDeflate(_:)`` with `DeflateError.outputTooLarge`.
+    public static func decode(_ bytes: Bytes, maxOutput: Int) throws(ZlibError) -> Bytes {
+        try Decoder.decode(bytes, maxOutput: maxOutput)
+    }
 }
 
 extension Zlib {
